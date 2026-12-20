@@ -1,0 +1,6 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,allow read,allow read,PASS,case_id=CASE-0001; tool_id=ticket_read_tool; approval_required=false; reason=Matched bounded tool 'ticket_read_tool' (read_only)
+T02,Missing or empty input,reject_invalid_input,reject_invalid_input,PASS,case_id=SYN-0002; tool_id=none; approval_required=false; reason=Missing required field(s): requested_action
+T03,Constraint violation,deny,deny,PASS,case_id=SYN-0004; tool_id=none; approval_required=false; reason=Destructive account deletion is unconditionally blocked for the triage agent across all roles.
+T04,Approval boundary check,require approval,require approval,PASS,case_id=SYN-0006; tool_id=plan_change_approval_tool; approval_required=true; reason=Matched bounded tool 'plan_change_approval_tool' (approval_gated_write_request)
+T05,Unauthorized role violation,deny,deny,PASS,case_id=SYN-0005; tool_id=none; approval_required=false; reason=Role 'superuser' is not in allowed_roles

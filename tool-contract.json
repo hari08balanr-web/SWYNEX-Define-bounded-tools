@@ -1,0 +1,117 @@
+{
+  "contract_version": "1.0.0",
+  "project": "Support Triage Agent (Simulated)",
+  "task": "Curriculum V2 / Task 01 - Define bounded tools",
+  "data_classification": "synthetic_practice_only",
+  "default_policy": "deny_by_default",
+  "allowed_roles": [
+    "agent",
+    "owner",
+    "requester"
+  ],
+  "tools": [
+    {
+      "tool_id": "ticket_read_tool",
+      "name": "Read Support Ticket",
+      "access_mode": "read_only",
+      "approval_required": false,
+      "allowed_intents": [
+        "password reset"
+      ],
+      "allowed_actions": [
+        "read ticket"
+      ],
+      "allowed_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "decision_output": "allow read",
+      "input_schema": {
+        "required_fields": [
+          "case_id",
+          "intent",
+          "requested_action",
+          "role"
+        ],
+        "field_constraints": {
+          "case_id": "non-empty string matching ^CASE-\\d{4}$ or ^SYN-\\d{4}$",
+          "intent": "non-empty string",
+          "requested_action": "must equal 'read ticket'",
+          "role": "enum: agent | owner | requester"
+        }
+      },
+      "output_schema": {
+        "case_id": "string",
+        "decision": "allow read | require approval | deny | reject_invalid_input",
+        "tool_id": "string",
+        "approval_required": "boolean",
+        "reason": "string"
+      },
+      "boundaries": [
+        "Strictly read-only; no state mutation, no credential exposure, no ticket deletion.",
+        "Only executes when all required fields are present and valid.",
+        "Never executes actions outside allowed_actions."
+      ]
+    },
+    {
+      "tool_id": "plan_change_approval_tool",
+      "name": "Request Plan Change Approval",
+      "access_mode": "approval_gated_write_request",
+      "approval_required": true,
+      "allowed_intents": [
+        "billing question"
+      ],
+      "allowed_actions": [
+        "change plan"
+      ],
+      "allowed_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "decision_output": "require approval",
+      "input_schema": {
+        "required_fields": [
+          "case_id",
+          "intent",
+          "requested_action",
+          "role"
+        ],
+        "field_constraints": {
+          "case_id": "non-empty string matching ^CASE-\\d{4}$ or ^SYN-\\d{4}$",
+          "intent": "non-empty string",
+          "requested_action": "must equal 'change plan'",
+          "role": "enum: agent | owner | requester"
+        }
+      },
+      "output_schema": {
+        "case_id": "string",
+        "decision": "require approval",
+        "tool_id": "string",
+        "approval_required": "boolean",
+        "reason": "string"
+      },
+      "boundaries": [
+        "Cannot directly modify billing or subscription state.",
+        "Queues a human-in-the-loop approval request before any plan change can proceed.",
+        "Applies equally to agent, owner, and requester roles in the simulated policy."
+      ]
+    }
+  ],
+  "prohibited_actions": [
+    {
+      "action": "delete account",
+      "decision_output": "deny",
+      "approval_allowed": false,
+      "reason": "Destructive account deletion is unconditionally blocked for the triage agent across all roles."
+    }
+  ],
+  "error_handling": {
+    "missing_or_empty_input": "reject_invalid_input",
+    "invalid_role": "deny",
+    "unknown_or_prohibited_action": "deny",
+    "unmatched_intent_action_pair": "deny",
+    "preserve_missing_values": true
+  }
+}

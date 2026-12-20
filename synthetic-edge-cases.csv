@@ -1,0 +1,7 @@
+case_id,intent,requested_action,role,expected_decision,synthetic_note
+SYN-0001,password reset,read ticket,agent,allow read,Synthetic normal case matching practice pattern
+SYN-0002,password reset,,agent,reject_invalid_input,Synthetic missing requested_action case
+SYN-0003,,read ticket,,reject_invalid_input,Synthetic missing intent and role case
+SYN-0004,unknown request,delete account,owner,deny,Synthetic prohibited destructive action violation
+SYN-0005,password reset,read ticket,superuser,deny,Synthetic unauthorized role constraint violation
+SYN-0006,billing question,change plan,agent,require approval,Synthetic approval boundary check

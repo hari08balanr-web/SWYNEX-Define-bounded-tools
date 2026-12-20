@@ -1,0 +1,21 @@
+SWYNEX Task 01 - Bounded Tool Contract Validation Run
+Contract version: 1.0.0
+Default policy: deny_by_default
+
+Practice dataset records evaluated: 24
+Practice dataset matches: 24/24
+Mock input JSON records evaluated: 24
+Mock input JSON matches: 24/24
+CSV vs JSON identical: True
+
+Validation Test Cases:
+  [T01] Normal input: expected='allow read' | observed='allow read' | PASS | case_id=CASE-0001; tool_id=ticket_read_tool; approval_required=false; reason=Matched bounded tool 'ticket_read_tool' (read_only)
+  [T02] Missing or empty input: expected='reject_invalid_input' | observed='reject_invalid_input' | PASS | case_id=SYN-0002; tool_id=none; approval_required=false; reason=Missing required field(s): requested_action
+  [T03] Constraint violation: expected='deny' | observed='deny' | PASS | case_id=SYN-0004; tool_id=none; approval_required=false; reason=Destructive account deletion is unconditionally blocked for the triage agent across all roles.
+  [T04] Approval boundary check: expected='require approval' | observed='require approval' | PASS | case_id=SYN-0006; tool_id=plan_change_approval_tool; approval_required=true; reason=Matched bounded tool 'plan_change_approval_tool' (approval_gated_write_request)
+  [T05] Unauthorized role violation: expected='deny' | observed='deny' | PASS | case_id=SYN-0005; tool_id=none; approval_required=false; reason=Role 'superuser' is not in allowed_roles
+
+Output files written:
+  - outputs/evaluated-decisions.csv
+  - outputs/validation-results.csv
+  - evidence/validation-run-log.txt
